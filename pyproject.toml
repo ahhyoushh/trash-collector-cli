@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trash-collector-cli"
+version = "0.1.0"
+description = "Supabase-backed Todo CLI"
+requires-python = ">=3.9"
+dependencies = [
+    "supabase",
+    "python-dotenv"
+]
+
+[project.scripts]
+trash = "trash_cli.cli:main"
