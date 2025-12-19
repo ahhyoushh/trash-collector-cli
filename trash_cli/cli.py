@@ -8,7 +8,8 @@ from trash_cli.db import supabase
 def add_task(title, sub_tasks, project_id):
     data = {
         "title": title,
-        "sub_tasks": sub_tasks
+        "sub_tasks": sub_tasks,
+        "status": "pending",
     }
     if project_id:
         data["project_id"] = project_id
@@ -24,17 +25,17 @@ def list_tasks(project_id=None):
 
     res = q.execute()
     for t in res.data:
-        print(f"{t['id']} | {t['title']} | done={t['is_done']} | project={t['project_id']}")
+        print(f"{t['id']} | {t['title']} | status={t['status']} | project={t['project_id']}")
         for s in t["sub_tasks"] or []:
             print("   -", s)
 
 
-def update_task(task_id, title, done, project_id):
+def update_task(task_id, title, status, project_id):
     data = {}
     if title:
         data["title"] = title
-    if done is not None:
-        data["is_done"] = done
+    if status is not None:
+        data["status"] = status
     if project_id is not None:
         data["project_id"] = project_id
 
@@ -91,7 +92,10 @@ def main():
     p = sub.add_parser("update")
     p.add_argument("id", type=int)
     p.add_argument("--title")
-    p.add_argument("--done", choices=["true", "false"])
+    p.add_argument(
+        "--status",
+        choices=["pending", "done", "forgotten"]
+    )
     p.add_argument("--project")
 
     # delete
@@ -117,10 +121,7 @@ def main():
         list_tasks(args.project)
 
     elif args.cmd == "update":
-        done = None
-        if args.done:
-            done = args.done == "true"
-        update_task(args.id, args.title, done, args.project)
+        update_task(args.id, args.title, args.status, args.project)
 
     elif args.cmd == "delete":
         delete_task(args.id)
